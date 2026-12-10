@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Fix the Web composer skipping image-element decoding after both bitmap attempts fail. If all decoders fail, the original file is still preserved.
+
 ## [0.1.1] - 2026-11-22
 
 - Backward-compatible error-code recognition: host 0.2.3-alpha.1 renamed "the model cannot take
