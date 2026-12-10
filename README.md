@@ -59,7 +59,7 @@ profile；`DSH_HOME` 未设置时用 `~/.dsh`），最后才是普通 `sharp`。
 客户端插件在 document 的捕获阶段监听 `paste`、`drop` 和 `change`：
 
 1. 只挑出 AVIF（MIME 为 `image/avif`，或扩展名是 `.avif` 且没有声明其他类型）；
-2. 用 `createImageBitmap` 解码，失败时回退到 `<img>` + object URL；
+2. 先用 `createImageBitmap` 解码；接口不可用或两次尝试均失败时，改用 `<img>` + object URL；
 3. 画到 canvas，长边限制 2048，用 `canvas.toBlob('image/png')` 编码；超过 6MB 时逐级缩到
    1024 再试；
 4. 把 PNG 交给宿主公开槽位 `conversation.input.attachments` 的 `onAddFiles`（owner props），

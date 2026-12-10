@@ -357,6 +357,39 @@ test('hands converted files to the slot intake instead of the hidden input', asy
   assert.equal(received[0].name, 'shot.png')
 })
 
+test('uses the image element after both bitmap attempts reject', async () => {
+  const { module, listeners, sandbox } = loadClient()
+  const slots = fakeSlots()
+  module.apply({ slots, effect: () => () => {} })
+  const { input, event } = composerHarness(sandbox)
+  const original = input.files[0]
+  const bitmapOptions = []
+  sandbox.createImageBitmap = async (file, ...args) => {
+    assert.equal(file, original)
+    bitmapOptions.push(args.length)
+    throw new Error('bitmap unavailable')
+  }
+  const released = []
+  sandbox.URL = {
+    createObjectURL(file) { assert.equal(file, original); return 'blob:fixture' },
+    revokeObjectURL(url) { released.push(url) },
+  }
+  sandbox.Image = class {
+    get naturalWidth() { return 8 }
+    get naturalHeight() { return 8 }
+    set src(url) { assert.equal(url, 'blob:fixture'); queueMicrotask(() => this.onload()) }
+  }
+  const files = new Promise((resolve) => slots.component({ onAddFiles: resolve }))
+  listeners.get('change').listener(event)
+  const [converted] = await files
+
+  assert.deepEqual(bitmapOptions, [1, 0])
+  assert.equal(input.dispatches, 0)
+  assert.equal(converted.name, 'shot.png')
+  assert.equal(converted.type, 'image/png')
+  assert.deepEqual(released, ['blob:fixture'])
+})
+
 test('falls back to the hidden input when the slot intake throws', async () => {
   const { module, listeners, sandbox } = loadClient()
   const slots = fakeSlots()

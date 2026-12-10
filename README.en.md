@@ -65,7 +65,7 @@ CLI ships no Sharp, so a profile with Sharp installed is required there.
 The client plugin listens at capture phase on `paste`, `drop` and `change`:
 
 1. select AVIF only (MIME `image/avif`, or a `.avif` name with no other declared type);
-2. decode with `createImageBitmap`, falling back to `<img>` plus an object URL;
+2. decode with `createImageBitmap`; if it is unavailable or both attempts fail, use `<img>` plus an object URL;
 3. draw to canvas with a 2048 px long edge and encode with `canvas.toBlob('image/png')`; if the PNG
    is over 6MB, shrink toward 1024 px and retry;
 4. hand the PNG to the host's public `conversation.input.attachments` slot through its
